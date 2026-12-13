@@ -222,3 +222,13 @@
 .pack-card .meta svg { width: 14px; height: 14px; }
 .viewer-tools .btn[aria-pressed="true"] { color: var(--emerald-2); border-color: rgba(52,211,153,.6); }
 .viewer-tools .btn[aria-pressed="false"] { color: var(--muted); }
+
+/* ---------- Criador: procurar addons em outros sites ---------- */
+.sites-box { display: flex; flex-direction: column; gap: 12px; padding: 14px 16px; margin-bottom: var(--gap-3); border-radius: var(--radius); background: var(--bg-2); border: 1px dashed var(--border-strong); }
+.sites-box__head { display: flex; gap: 10px; align-items: flex-start; }
+.sites-box__head > svg { width: 20px; height: 20px; flex: none; color: var(--emerald-2); margin-top: 2px; }
+.sites-box__head p { margin: 2px 0 0; }
+a.chip { text-decoration: none; }
+a.chip:hover { border-color: var(--emerald); color: var(--text); text-decoration: none; }
+.sites-box .input-group { flex-wrap: wrap; }
+.sites-box .input-group .input { min-width: 180px; }

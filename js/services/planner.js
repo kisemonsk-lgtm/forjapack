@@ -513,9 +513,10 @@ export async function createPlan(input, { onStep = () => {}, signal } = {}) {
       mods = [...keep, ...rest.slice(0, Math.max(0, targetCount - keep.length))];
     }
   } else if (hasCurseForge()) {
-    mods = await bedrockAddons(input, ai, themes, notes);
+    mods = await bedrockAddons(input, ai, themes, notes, { lightweight, targetCount });
+    if (mods.length < 3) notes.push('Poucos addons do CurseForge têm arquivo para esta versão. Na aba "Addons prontos", use os botões do MCPEDL para achar mais e cole o link no pack.');
   } else {
-    notes.push('Addons prontos do Bedrock vêm do CurseForge (o Modrinth não hospeda Bedrock). Sem a chave do CurseForge, o ForjaPack cria todo o conteúdo do zero.');
+    notes.push('Sem a chave do CurseForge, o ForjaPack não busca addons prontos sozinho. Na aba "Addons prontos", use os botões do MCPEDL (ou qualquer site) para achar addons e toque em "Colar link" para pô-los no pack.');
   }
   onStep('search', 'done', input.edition === 'java' ? `${mods.length} mods escolhidos` : `${mods.length} addons prontos`);
 
@@ -577,6 +578,7 @@ export async function createPlan(input, { onStep = () => {}, signal } = {}) {
     source: ai ? 'ia' : 'local',
     aiModel: ai ? currentModel() : null,
     themes: themes.map((t) => t.id),
+    searches: searchTermsFor(themes, ai, 8),
     lightweight,
     wantsShaders,
     targetCount,
@@ -600,8 +602,9 @@ function localSummary(input, themes, mods, custom, lightweight) {
   parts.push(`Pack para Minecraft ${input.edition === 'java' ? `Java ${input.version} (${LOADER_NAMES[input.loader]})` : `Bedrock ${input.versionName || input.version}`} com tema ${themes.map((t) => t.label.toLowerCase()).join(', ')}.`);
   if (lightweight) parts.push('Pensado para rodar leve.');
   if (input.edition === 'java') parts.push(`${approved} mods escolhidos no Modrinth`);
-  else parts.push(approved ? `${approved} addons prontos do CurseForge` : 'Conteúdo 100% criado pelo ForjaPack');
-  parts[parts.length - 1] += ` e ${custom.items.length} itens, ${custom.blocks.length} blocos e ${custom.mobs.length} criaturas criados do zero.`;
+  else parts.push(approved ? `${approved} addons prontos do CurseForge` : 'Addons de outros sites (como o MCPEDL) podem ser colados na aba "Addons prontos"');
+  parts.push(`O ForjaPack cria do zero ${custom.items.length} itens, ${custom.blocks.length} blocos e ${custom.mobs.length} criaturas.`);
+  parts[parts.length - 2] += '.';
   return parts.join(' ');
 }
 
@@ -695,26 +698,53 @@ async function fillFromSearch(input, themes, current, targetCount, signal) {
   return resolved.filter((e) => e && !e.__error);
 }
 
-/** Addons prontos do Bedrock (CurseForge). */
-async function bedrockAddons(input, ai, themes, notes) {
-  const queries = ai
-    ? (ai.mods || []).map((m) => m.search || m.slug).filter(Boolean).slice(0, 5)
-    : themes.flatMap((t) => t.queries.slice(0, 1)).slice(0, 4);
+/**
+ * Termos de busca do pack (em inglês, como os sites de addons usam), revezando entre os temas:
+ * 1º termo de cada tema, depois o 2º… Os da IA vêm primeiro.
+ */
+export function searchTermsFor(themes, ai, max = 8) {
+  const fromAi = ai ? (ai.mods || []).map((m) => String(m.search || m.slug || '').trim()).filter(Boolean) : [];
+  const lists = themes.slice(0, 4).map((t) => t.queries || []);
+  const fromThemes = [];
+  for (let i = 0; i < 3; i++) lists.forEach((q) => { if (q[i]) fromThemes.push(q[i]); });
+  const seen = new Set();
+  return [...fromAi, ...fromThemes].filter((q) => {
+    const k = q.toLowerCase();
+    if (seen.has(k)) return false;
+    seen.add(k);
+    return true;
+  }).slice(0, max);
+}
+
+/**
+ * Addons prontos do Bedrock (CurseForge): várias buscas e vários resultados por busca,
+ * até chegar à quantidade do pack (leve: 6, normal: 12). Só entra addon com arquivo
+ * compatível com a versão escolhida.
+ */
+async function bedrockAddons(input, ai, themes, notes, { lightweight, targetCount }) {
+  const goal = Math.max(3, Math.min(lightweight ? 6 : 12, targetCount || 12));
+  const queries = searchTermsFor(themes, ai, 10);
+  const perQuery = Math.max(2, Math.ceil(goal / Math.max(1, queries.length)) + 1);
   const out = [];
   const have = new Set();
   for (const q of queries) {
+    if (out.length >= goal) break;
+    let hits;
     try {
-      const r = await searchCurseForge({ query: q, edition: 'bedrock', version: input.version, limit: 5 });
-      const hit = r.hits.find((h) => !have.has(h.id));
-      if (!hit) continue;
-      const file = await getCompatibleFile(hit.cfId, { edition: 'bedrock', version: input.version });
-      if (!file) continue;
-      have.add(hit.id);
-      out.push(makeEntry(hit, file, { reason: `Addon pronto encontrado para "${q}". ${hit.description}`, priority: 'optional' }));
+      hits = (await searchCurseForge({ query: q, edition: 'bedrock', version: input.version, limit: 12 })).hits;
     } catch (err) {
       notes.push(`CurseForge: ${err.message}`);
       break;
     }
+    const fresh = hits.filter((h) => !have.has(h.id)).slice(0, perQuery + 2);
+    fresh.forEach((h) => have.add(h.id));
+    const resolved = await mapLimit(fresh, 4, async (hit) => {
+      const file = await getCompatibleFile(hit.cfId, { edition: 'bedrock', version: input.version }).catch(() => null);
+      return file ? makeEntry(hit, file, { reason: `Addon pronto encontrado na busca "${q}". ${hit.description}`, priority: 'optional' }) : null;
+    });
+    resolved.filter((e) => e && !e.__error).slice(0, perQuery).forEach((e) => {
+      if (out.length < goal) out.push(e);
+    });
   }
   return out;
 }

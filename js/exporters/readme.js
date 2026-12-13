@@ -6,6 +6,7 @@ import { effectiveCustom } from '../generators/index.js';
 import { LOADER_NAMES } from '../services/planner.js';
 import { ABILITIES } from '../data/themes.js';
 import { recipeText } from '../generators/bedrock-script.js';
+import { sourceLabel } from '../services/links.js';
 
 const line = (ch = '=') => ch.repeat(64);
 
@@ -54,19 +55,21 @@ export function buildReadme(pack, build, { format, embedded = [], missing = [] }
       const where = embedded.includes(m.key) ? '[incluído no arquivo]' : missing.includes(m.key) ? '[BAIXE MANUALMENTE]' : '';
       L.push(`- ${m.title} ${m.version?.versionNumber ? `(${m.version.versionNumber})` : ''} ${where}`.trim());
       L.push(`    ${m.reason || ''}`);
-      L.push(`    Fonte: ${m.source === 'modrinth' ? 'Modrinth' : 'CurseForge'} · ${m.url}`);
+      L.push(`    ${m.source === 'link' ? 'Baixe em' : 'Fonte'}: ${sourceLabel(m)} · ${m.url}`);
       L.push(`    Licença: ${m.license?.label || 'desconhecida'}${m.dependencyOf?.length ? ` · dependência de ${m.dependencyOf.join(', ')}` : ''}`);
     });
     if (!java) {
       L.push('');
       L.push('Os addons prontos acima NÃO vão dentro do .mcaddon (são de outros autores):');
-      L.push('baixe cada um pelo link do CurseForge, abra o arquivo para importar no Minecraft');
-      L.push('e ative-o no mundo junto com o pack do ForjaPack.');
+      L.push('baixe cada um pelo link (CurseForge, MCPEDL ou o site indicado), abra o arquivo');
+      L.push('para importar no Minecraft e ative-o no mundo junto com o pack do ForjaPack.');
+      L.push('No MCPEDL, use só o botão de download da própria página do addon.');
     }
     if (missing.length) {
       L.push('');
-      L.push('Os mods marcados com [BAIXE MANUALMENTE] não permitem redistribuição (ou o download');
-      L.push('falhou). Baixe cada um pelo link e coloque o arquivo na pasta "mods" da instância.');
+      L.push('Os mods marcados com [BAIXE MANUALMENTE] não permitem redistribuição, vieram de um');
+      L.push('link que você colou ou o download falhou. Baixe cada um pelo link e coloque o arquivo');
+      L.push('na pasta "mods" da instância.');
     }
   }
 

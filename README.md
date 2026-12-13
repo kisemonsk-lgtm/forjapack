@@ -25,6 +25,7 @@ O site é 100% estático (HTML + CSS + JavaScript, sem build e sem servidor pró
 ### Mods e addons prontos
 
 - Busca no **Modrinth** (Java) e no **CurseForge** (Java e Bedrock, com chave).
+- **MCPEDL e qualquer outro site:** eles não têm uma API pública, então o ForjaPack não consegue ler esses sites sozinho. O plano traz botões que abrem a busca do MCPEDL com os temas do pack, e o botão **Colar link** põe no pack um addon ou mod de qualquer site. Ele entra como link, e o LEIA-ME mostra onde baixar.
 - Confere se o mod tem versão para a **versão e o loader escolhidos**. Também adiciona as **dependências obrigatórias** e avisa sobre **conflitos** conhecidos (ex.: dois mods de otimização que brigam).
 - Lê a **licença**. Só vão dentro do arquivo os mods que **podem ser redistribuídos**. Os outros ficam como link no LEIA-ME.
 - Cada mod mostra ícone, número de downloads e link da página oficial.
@@ -205,7 +206,7 @@ Veja como rodar em [`tests/README.md`](tests/README.md).
 
 - **Java, blocos novos:** datapacks não criam blocos. Por isso o ForjaPack gera o código-fonte de um mod, que precisa ser **compilado** (JDK + Gradle; o passo a passo está no `LEIA-ME-MOD.md` dentro do .zip). Itens novos funcionam sem mod (datapack + resource pack).
 - **Java, criaturas novas:** sem mod, são variantes de criaturas do jogo (nome, vida, dano, tamanho e drops próprios), mas com a aparência da criatura original.
-- **Bedrock, addons prontos do CurseForge:** não vão dentro do `.mcaddon`. Ficam como link no LEIA-ME para baixar na página oficial.
+- **Bedrock, addons prontos:** a busca automática só existe no CurseForge (com chave). Addons de outros sites, como o MCPEDL, entram pelo botão **Colar link**. Nenhum addon de terceiros vai dentro do `.mcaddon`: todos ficam como link no LEIA-ME para baixar na página oficial.
 - **CurseForge no navegador:** pode exigir o proxy (veja acima).
 - **A IA pode errar:** tudo o que ela devolve passa pela limpeza e pela validação antes de virar arquivo, mas revise o plano antes de aprovar.
 

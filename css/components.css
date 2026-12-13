@@ -317,3 +317,6 @@ button.chip:active { transform: scale(.97); }
 .check input[type="color"] { width: 36px; height: 30px; padding: 0; border: 1px solid var(--border); border-radius: 8px; background: none; cursor: pointer; }
 .check input[type="color"]::-webkit-color-swatch-wrapper { padding: 3px; }
 .check input[type="color"]::-webkit-color-swatch { border: 0; border-radius: 5px; }
+
+/* Erro de formulário dentro de modais */
+.form-error { color: var(--danger); font-size: .88rem; margin: 0; }

@@ -15,11 +15,14 @@ import { parseBedrockVersion, compareVersions, BEDROCK_MIN_CUSTOM_CONTENT } from
 import { EXAMPLE_PACKS, DESCRIPTION_HINTS, DESCRIPTION_CHIPS } from '../data/examples.js';
 import {
   createPlan, planSteps, addProjectToPlan, checkIntegrity, revalidatePlan, pruneOrphanDependencies, LOADER_NAMES,
+  searchTermsFor,
 } from '../services/planner.js';
+import { checkLink, titleFromUrl, makeLinkEntry, sourceLabel, mcpedlSearchUrl, modrinthSlugFromUrl, siteName } from '../services/links.js';
+import { getProjects } from '../services/modrinth.js';
 import { isAiConfigured, aiLabel } from '../services/ai.js';
 import { hasCurseForge } from '../services/curseforge.js';
 import { sanitizeCustom, slugId } from '../services/sanitize.js';
-import { ABILITIES, ITEM_STYLES, BLOCK_STYLES, MOB_MODELS } from '../data/themes.js';
+import { ABILITIES, ITEM_STYLES, BLOCK_STYLES, MOB_MODELS, THEMES, GENERIC_THEME } from '../data/themes.js';
 import {
   ITEM_KIND_PT, ITEM_STYLE_PT, BLOCK_STYLE_PT, MOB_MODEL_PT, BEHAVIOR_PT, SIZE_PT, SPAWN_PT, LOADER_DESC, optionsHtml,
 } from '../data/labels.js';
@@ -756,13 +759,13 @@ function modRow(m, java) {
   if (java && m.serverSide === 'unsupported') tags.push('<span class="tag">Só cliente</span>');
   return `
     <div class="item ${removed ? 'is-removed' : ''}" data-key="${esc(m.key)}">
-      <div class="item__icon">${m.icon ? `<img src="${esc(safeUrl(m.icon))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icon('box')}</div>
+      <div class="item__icon">${m.icon ? `<img src="${esc(safeUrl(m.icon))}" alt="" loading="lazy" referrerpolicy="no-referrer">` : icon(m.source === 'link' ? 'link' : 'box')}</div>
       <div class="item__body">
         <div class="item__title"><a href="${esc(safeUrl(m.url))}" target="_blank" rel="noopener">${esc(m.title)}</a>${tags.join('')}</div>
         <div class="item__meta">
-          <span>${icon('download')} ${fmtCompact(m.downloads)} downloads</span>
+          ${m.downloads != null ? `<span>${icon('download')} ${fmtCompact(m.downloads)} downloads</span>` : ''}
           ${m.version?.versionNumber ? `<span>${icon('package')} ${esc(m.version.versionNumber)}</span>` : ''}
-          <span>${icon('external')} ${m.source === 'modrinth' ? 'Modrinth' : 'CurseForge'}</span>
+          <span>${icon('external')} ${esc(sourceLabel(m))}</span>
           <span>${icon('shield')} ${esc(m.license?.label || 'Licença desconhecida')}</span>
         </div>
         <div class="item__reason">${esc(m.reason || m.description || '')}${m.dependencyOf?.length ? ` <span class="muted">Necessário para: ${esc(m.dependencyOf.join(', '))}.</span>` : ''}${removed && m.removedReason ? ` <em class="muted">(${esc(m.removedReason)})</em>` : ''}</div>
@@ -770,7 +773,7 @@ function modRow(m, java) {
       <div class="item__actions">
         ${removed
     ? `<button class="btn btn--sm" data-restore>${icon('undo')} Restaurar</button>`
-    : `<button class="btn btn--sm btn--ghost" data-swap>${icon('swap')} Trocar</button><button class="btn btn--sm btn--ghost" data-remove>${icon('trash')} Remover</button>`}
+    : `${m.source === 'link' ? '' : `<button class="btn btn--sm btn--ghost" data-swap>${icon('swap')} Trocar</button>`}<button class="btn btn--sm btn--ghost" data-remove>${icon('trash')} Remover</button>`}
       </div>
     </div>`;
 }
@@ -784,24 +787,33 @@ function renderModsTab(ctx, body) {
   const list = [...plan.mods].sort((a, b) => {
     const ra = a.status !== 'approved' ? 3 : a.auto === 'dependency' ? 2 : 0;
     const rb = b.status !== 'approved' ? 3 : b.auto === 'dependency' ? 2 : 0;
-    return ra - rb || (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1) || b.downloads - a.downloads;
+    return ra - rb || (rank[a.priority] ?? 1) - (rank[b.priority] ?? 1) || (b.downloads ?? -1) - (a.downloads ?? -1);
   });
   const canSearch = java || hasCurseForge();
   body.innerHTML = `
     <div class="row row--between" style="margin-bottom:var(--gap-3)">
       <p class="hint" style="margin:0">${java
     ? `Todos os mods têm versão para <b>${esc(input.version)} + ${esc(LOADER_NAMES[input.loader])}</b>. As dependências são adicionadas sozinhas.`
-    : 'Addons prontos vêm do CurseForge. Todo o resto é criado do zero pelo ForjaPack.'}</p>
+    : 'Addons prontos vêm do CurseForge (busca automática) ou de qualquer site, colando o link. Todo o resto é criado do zero pelo ForjaPack.'}</p>
       <div class="row">
         ${canSearch ? `<button class="btn btn--sm btn--primary" data-add>${icon('plus')} Adicionar ${java ? 'mod' : 'addon'}</button>` : ''}
+        <button class="btn btn--sm ${canSearch ? 'btn--ghost' : 'btn--primary'}" data-add-link>${icon('link')} Colar link</button>
         ${java ? `<button class="btn btn--sm btn--ghost" data-reval>${icon('refresh')} Revalidar</button>` : ''}
       </div>
     </div>
+    ${java ? '' : otherSitesBox(plan)}
     ${list.length ? `<div class="item-list">${list.map((m) => modRow(m, java)).join('')}</div>` : `
-      <div class="empty">${icon('box')}<h3>${java ? 'Nenhum mod no plano' : 'Nenhum addon pronto'}</h3>
+      <div class="empty">${icon('box')}<h3>${java ? 'Nenhum mod no plano' : 'Nenhum addon pronto ainda'}</h3>
         <p>${java ? 'Use "Adicionar mod" para buscar no Modrinth.' : hasCurseForge()
-    ? 'Use "Adicionar addon" para buscar no CurseForge.'
-    : 'Sem a chave do CurseForge não dá para buscar addons prontos — o pack usa só o conteúdo criado do zero (aba "Criado do zero"). <a href="#/config">Adicionar chave</a>'}</p></div>`}`;
+    ? 'Use "Adicionar addon" para buscar no CurseForge, ou ache addons no MCPEDL (acima) e toque em "Colar link".'
+    : 'Ache addons no MCPEDL (botões acima) ou em qualquer site e toque em "Colar link". Com a <a href="#/config">chave do CurseForge</a>, o ForjaPack também busca addons sozinho. Mesmo sem addons prontos, o pack funciona com o conteúdo criado do zero.'}</p></div>`}`;
+
+  body.querySelector('[data-add-link]').addEventListener('click', () => openLinkDialog(ctx));
+  body.querySelector('[data-mcpedl-form]')?.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const q = e.currentTarget.querySelector('input').value.trim();
+    if (q) window.open(mcpedlSearchUrl(q), '_blank', 'noopener');
+  });
 
   body.querySelector('[data-add]')?.addEventListener('click', () => {
     openModSearch({
@@ -869,6 +881,128 @@ function renderModsTab(ctx, body) {
         },
       });
     });
+  });
+}
+
+/** Termos de busca do pack (planos antigos não guardavam: recalcula pelos temas). */
+function planSearchTerms(plan) {
+  if (plan.searches?.length) return plan.searches;
+  const themes = (plan.themes || []).map((id) => THEMES.find((t) => t.id === id)).filter(Boolean);
+  return searchTermsFor(themes.length ? themes : [GENERIC_THEME], null, 8);
+}
+
+/**
+ * Caixa "Procurar no MCPEDL": buscas prontas do pack + busca livre.
+ * O MCPEDL não tem API pública, então o ForjaPack só abre a busca no site;
+ * o usuário escolhe o addon lá e cola o link aqui.
+ */
+function otherSitesBox(plan) {
+  const terms = planSearchTerms(plan);
+  return `
+    <div class="sites-box">
+      <div class="sites-box__head">${icon('search')}
+        <div>
+          <b>Procurar mais addons no MCPEDL</b>
+          <p class="hint">Abre a busca do MCPEDL numa nova aba. Gostou de um addon? Copie o link da página dele e toque em <b>Colar link</b>. Também vale link de qualquer outro site.</p>
+        </div>
+      </div>
+      ${terms.length ? `<div class="chips">${terms.map((q) => `<a class="chip" href="${esc(mcpedlSearchUrl(q))}" target="_blank" rel="noopener">${icon('external')} ${esc(q)}</a>`).join('')}</div>` : ''}
+      <form class="input-group" data-mcpedl-form role="search">
+        <input class="input" type="search" placeholder="Outra busca (em inglês, ex.: furniture)" aria-label="Buscar no MCPEDL" maxlength="80">
+        <button class="btn" type="submit">${icon('search')} Buscar</button>
+      </form>
+    </div>`;
+}
+
+/**
+ * "Colar link": põe no plano um addon/mod de qualquer site (MCPEDL, Planet Minecraft…).
+ * Link do Modrinth no Java é conferido pela API (versão + dependências), como um mod buscado.
+ */
+function openLinkDialog(ctx) {
+  const { pack } = ctx;
+  const plan = pack.plan;
+  const java = pack.edition === 'java';
+  const input = packInput(pack);
+  const kind = java ? 'mod' : 'addon';
+  const form = document.createElement('form');
+  form.className = 'stack';
+  form.noValidate = true;
+  form.innerHTML = `
+    <p class="hint" style="margin:0">${java
+    ? 'Cole o link da página do mod. Link do Modrinth é conferido (versão e dependências); de outros sites, o mod entra como link para você baixar.'
+    : 'Cole o link da página do addon no MCPEDL, CurseForge, Planet Minecraft ou qualquer site. Ele entra no pack como link, e o LEIA-ME mostra onde baixar.'}</p>
+    <div class="field"><label for="fl-url">Link da página</label>
+      <input id="fl-url" class="input" name="url" type="url" inputmode="url" autocomplete="off" spellcheck="false" placeholder="https://mcpedl.com/nome-do-addon/"></div>
+    <div class="field"><label for="fl-title">Nome</label>
+      <input id="fl-title" class="input" name="title" maxlength="80" placeholder="Sai do link, se você deixar em branco"></div>
+    <div class="field"><label for="fl-note">Para que serve? (opcional)</label>
+      <input id="fl-note" class="input" name="note" maxlength="200" placeholder="Ex.: móveis para decorar a casa"></div>
+    <p class="form-error" data-err role="alert" hidden></p>`;
+  const urlEl = form.querySelector('[name="url"]');
+  const titleEl = form.querySelector('[name="title"]');
+  const errEl = form.querySelector('[data-err]');
+  let titleTouched = false;
+  titleEl.addEventListener('input', () => { titleTouched = Boolean(titleEl.value.trim()); });
+  urlEl.addEventListener('input', () => {
+    urlEl.classList.remove('is-invalid');
+    errEl.hidden = true;
+    const r = checkLink(urlEl.value);
+    if (r.ok && !titleTouched) titleEl.placeholder = titleFromUrl(r.url);
+  });
+  const fail = (msg) => {
+    errEl.textContent = msg;
+    errEl.hidden = false;
+    urlEl.classList.add('is-invalid');
+    urlEl.focus();
+  };
+
+  const save = async (close, btn) => {
+    const r = checkLink(urlEl.value);
+    if (!r.ok) return fail(r.error);
+    const same = plan.mods.find((m) => m.status === 'approved' && (m.url === r.url || m.key === `link:${r.url}`));
+    if (same) return fail(`Este ${kind} já está no pack (${same.title}).`);
+    const title = titleEl.value.trim() || titleFromUrl(r.url);
+    const note = form.querySelector('[name="note"]').value;
+    btn.classList.add('is-loading');
+    btn.disabled = true;
+    try {
+      const slug = java ? modrinthSlugFromUrl(r.url) : null;
+      let added = null;
+      if (slug) {
+        const [project] = await getProjects([slug]).catch(() => []);
+        if (project) {
+          const { entry, warnings } = await addProjectToPlan(plan, project, input, { reason: note.trim() || 'Adicionado por você (link do Modrinth).' });
+          mergeWarnings(plan, warnings);
+          added = entry;
+        }
+      }
+      if (!added) {
+        added = makeLinkEntry({ url: r.url, title, note, edition: pack.edition });
+        const old = plan.mods.findIndex((m) => m.key === added.key);
+        if (old >= 0) plan.mods.splice(old, 1, added);
+        else plan.mods.push(added);
+      }
+      await persist(ctx);
+      close();
+      toast(`${added.title} adicionado ao pack${added.source === 'link' ? ` (link do ${siteName(added.url)})` : ''}.`);
+      if (ctx.alive) refreshPlan(ctx);
+    } catch (err) {
+      btn.classList.remove('is-loading');
+      btn.disabled = false;
+      fail(err.message);
+    }
+  };
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    form.closest('.modal')?.querySelector('.modal__foot .btn--primary')?.click();
+  });
+  openModal({
+    title: `Colar link de ${kind}`,
+    body: form,
+    actions: [
+      { label: 'Cancelar', kind: 'ghost' },
+      { label: 'Adicionar ao pack', kind: 'primary', onClick: (close, btn) => save(close, btn) },
+    ],
   });
 }
 

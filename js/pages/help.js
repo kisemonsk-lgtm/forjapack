@@ -142,6 +142,14 @@ export async function render(el, params) {
       <details id="faq">
         <summary>${icon('help')} Dúvidas frequentes</summary>
         <div class="acc-body">
+          <h3>De onde vêm os addons e mods prontos?</h3>
+          <ul>
+            <li><b>Java:</b> do <b>Modrinth</b>, sempre, e do <b>CurseForge</b> se você tiver a chave. O ForjaPack busca, confere a versão e o loader e adiciona as dependências sozinho.</li>
+            <li><b>Bedrock:</b> a busca automática usa o <b>CurseForge</b> (precisa da chave grátis). O Modrinth não tem addons Bedrock.</li>
+            <li><b>MCPEDL e outros sites:</b> eles não têm uma API pública, então o ForjaPack não consegue ler esses sites sozinho. No plano, a aba <i>Addons prontos</i> tem botões que abrem a busca do MCPEDL com os temas do seu pack. Achou um addon? Copie o link da página dele e toque em <b>Colar link</b>. Funciona com link de qualquer site, e o addon aparece no LEIA-ME com o lugar certo para baixar.</li>
+          </ul>
+          <h3>Por que o plano veio com poucos addons?</h3>
+          <p>Sem a chave do CurseForge, o ForjaPack não busca addons Bedrock sozinho: o pack usa o conteúdo criado do zero e você completa com links (MCPEDL ou outro site). Com a chave, ele traz até 12 addons (6 em packs leves), mas só os que têm arquivo para a versão escolhida. Em versões muito novas ou muito antigas, isso pode ser pouco.</p>
           <h3>Por que alguns mods aparecem como "Só link"?</h3>
           <p>A licença desses mods não permite redistribuição. No .mrpack todos são baixados do Modrinth pelo launcher; nos outros formatos, os que não podem ser redistribuídos ficam como link no LEIA-ME.</p>
           <h3>As criaturas novas no Java têm visual próprio?</h3>

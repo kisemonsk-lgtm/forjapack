@@ -9,6 +9,7 @@ import { esc, openModal, toast, debounce, fmtNumber } from '../ui/dom.js';
 import { getJavaVersions, getBedrockVersions } from '../services/versions.js';
 import { searchProjects, getCategories, CATEGORY_PT } from '../services/modrinth.js';
 import { hasCurseForge, searchCurseForge } from '../services/curseforge.js';
+import { mcpedlSearchUrl } from '../services/links.js';
 import { addProjectToPlan, LOADER_NAMES } from '../services/planner.js';
 import { listPacks, savePack } from '../state/storage.js';
 import { projectRow } from '../ui/mod-search.js';
@@ -124,6 +125,18 @@ export async function render(el, params) {
     sourceSel.value = state.source;
   }
 
+  /** Bedrock: atalho para buscar o mesmo termo no MCPEDL (sem API pública: abre o site). */
+  function mcpedlBox() {
+    const q = state.query.trim();
+    return `<div class="sites-box">
+      <div class="sites-box__head">${icon('search')}<div>
+        <b>Addons do MCPEDL</b>
+        <p class="hint">O MCPEDL não deixa outros sites lerem a busca dele, então ela abre no próprio site. Achou um addon? Copie o link da página, abra o pack em <a href="#/meus-packs">Meus Packs</a> e use <b>Addons prontos → Colar link</b>.</p>
+      </div></div>
+      <div class="row"><a class="btn btn--sm" href="${esc(mcpedlSearchUrl(q))}" target="_blank" rel="noopener">${icon('external')} ${q ? `Buscar "${esc(q)}" no MCPEDL` : 'Abrir os addons do MCPEDL'}</a></div>
+    </div>`;
+  }
+
   async function search(reset = true) {
     const my = ++state.token;
     if (reset) {
@@ -134,7 +147,7 @@ export async function render(el, params) {
     }
     more.classList.add('hidden');
     if (source() === 'curseforge' && !hasCurseForge()) {
-      results.innerHTML = `<div class="alert alert--warn">${icon('alert')}<div><p><b>Addons do Bedrock vêm do CurseForge</b>, que exige uma chave gratuita de API. Com ela, você busca e adiciona addons prontos aos seus packs.</p><p><a class="btn btn--sm btn--primary" href="#/config">${icon('key')} Adicionar chave do CurseForge</a> <a class="btn btn--sm btn--ghost" href="#/ajuda">Como conseguir a chave</a></p><p class="hint">Sem a chave, o ForjaPack continua criando itens, blocos e criaturas do zero no Criador.</p></div></div>`;
+      results.innerHTML = `${mcpedlBox()}<div class="alert alert--warn">${icon('alert')}<div><p><b>A busca automática de addons do Bedrock usa o CurseForge</b>, que exige uma chave gratuita de API. Com ela, você busca e adiciona addons aqui mesmo.</p><p><a class="btn btn--sm btn--primary" href="#/config">${icon('key')} Adicionar chave do CurseForge</a> <a class="btn btn--sm btn--ghost" href="#/ajuda">Como conseguir a chave</a></p><p class="hint">Sem a chave, o ForjaPack continua criando itens, blocos e criaturas do zero no Criador.</p></div></div>`;
       return;
     }
     try {
@@ -157,14 +170,14 @@ export async function render(el, params) {
       state.offset += r.hits.length;
       count.textContent = `${fmtNumber(state.total)} resultado(s) em ${source() === 'curseforge' ? 'CurseForge' : 'Modrinth'}${state.version ? ` para ${state.edition === 'java' ? 'Java' : 'Bedrock'} ${state.version}` : ''}${state.loader && state.edition === 'java' ? ` + ${LOADER_NAMES[state.loader]}` : ''}.`;
       if (!state.hits.length) {
-        results.innerHTML = `<div class="empty">${icon('search')}<h3>Nada encontrado</h3><p>Tente outras palavras (em inglês costuma achar mais) ou remova filtros.</p></div>`;
+        results.innerHTML = `${state.edition === 'bedrock' ? mcpedlBox() : ''}<div class="empty">${icon('search')}<h3>Nada encontrado</h3><p>Tente outras palavras (em inglês costuma achar mais) ou remova filtros.</p></div>`;
         return;
       }
-      results.innerHTML = state.hits.map((p) => projectRow(p, { actionLabel: 'Adicionar a um pack' })).join('');
+      results.innerHTML = (state.edition === 'bedrock' ? mcpedlBox() : '') + state.hits.map((p) => projectRow(p, { actionLabel: 'Adicionar a um pack' })).join('');
       more.classList.toggle('hidden', state.offset >= state.total || r.hits.length < 20);
     } catch (err) {
       if (my !== state.token) return;
-      results.innerHTML = `<div class="alert alert--danger">${icon('alert')}<div><p>Não foi possível buscar: ${esc(err.message)}</p><button class="btn btn--sm" data-retry>${icon('refresh')} Tentar de novo</button></div></div>`;
+      results.innerHTML = `${state.edition === 'bedrock' ? mcpedlBox() : ''}<div class="alert alert--danger">${icon('alert')}<div><p>Não foi possível buscar: ${esc(err.message)}</p><button class="btn btn--sm" data-retry>${icon('refresh')} Tentar de novo</button></div></div>`;
       results.querySelector('[data-retry]').addEventListener('click', () => search(true));
     }
   }
