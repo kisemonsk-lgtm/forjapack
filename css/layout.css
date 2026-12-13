@@ -1,0 +1,102 @@
+/* ==========================================================================
+   ForjaPack — layout.css
+   Barra superior, navegação (desktop e celular), área principal e rodapé.
+   ========================================================================== */
+
+.topbar {
+  position: sticky; top: 0; z-index: 40;
+  height: var(--topbar-h);
+  background: rgba(14, 17, 19, 0.82);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  border-bottom: 1px solid var(--border);
+}
+.topbar__inner {
+  max-width: var(--content-max); height: 100%; margin: 0 auto;
+  padding: 0 var(--gap-4);
+  display: flex; align-items: center; gap: var(--gap-4);
+}
+
+.brand { display: flex; align-items: center; gap: 10px; color: var(--text); text-decoration: none !important; }
+.brand img { filter: drop-shadow(0 0 12px var(--emerald-glow)); transition: transform var(--t) var(--ease); }
+.brand:hover img { transform: rotate(-8deg) scale(1.05); }
+.brand__name { font-size: 1.25rem; font-weight: 500; letter-spacing: -0.02em; }
+.brand__name strong { color: var(--emerald-2); font-weight: 800; }
+
+.mainnav { display: flex; gap: 2px; margin-left: auto; }
+.mainnav a {
+  display: flex; align-items: center; gap: 8px;
+  padding: 8px 12px; border-radius: var(--radius-sm);
+  color: var(--text-2); font-weight: 600; font-size: .95rem;
+  text-decoration: none; transition: background var(--t-fast), color var(--t-fast);
+}
+.mainnav a svg { width: 18px; height: 18px; opacity: .85; }
+.mainnav a:hover { background: var(--surface); color: var(--text); }
+.mainnav a.is-active { background: var(--emerald-soft); color: var(--emerald-2); }
+
+.icon-btn {
+  display: inline-grid; place-items: center;
+  width: 40px; height: 40px; border-radius: 12px;
+  color: var(--text-2); background: transparent; border: 1px solid transparent;
+  transition: background var(--t-fast), color var(--t-fast), border-color var(--t-fast);
+  text-decoration: none !important;
+}
+.icon-btn svg { width: 20px; height: 20px; }
+.icon-btn:hover { background: var(--surface); color: var(--text); border-color: var(--border); }
+.icon-btn.is-active { color: var(--emerald-2); background: var(--emerald-soft); }
+
+.app {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: var(--content-max);
+  margin: 0 auto;
+  padding: var(--gap-5) var(--gap-4) var(--gap-7);
+  outline: none;
+}
+
+.page { animation: page-in var(--t) var(--ease); }
+@keyframes page-in { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+.page-head { margin-bottom: var(--gap-5); }
+.page-head p { color: var(--muted); max-width: 760px; }
+
+.footer {
+  border-top: 1px solid var(--border);
+  padding: var(--gap-5) var(--gap-4);
+  color: var(--muted); font-size: .85rem; text-align: center;
+}
+.footer p { max-width: var(--content-max); margin: 0 auto; }
+
+/* Navegação inferior (celular) */
+.bottomnav { display: none; }
+
+@media (max-width: 860px) {
+  .mainnav { display: none; }
+  .topbar__inner { justify-content: space-between; }
+  .app { padding: var(--gap-4) var(--gap-3) calc(var(--bottomnav-h) + var(--gap-6)); }
+  .footer { padding-bottom: calc(var(--bottomnav-h) + var(--gap-4) + env(safe-area-inset-bottom)); }
+
+  .bottomnav {
+    display: grid; grid-template-columns: repeat(6, 1fr);
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 45;
+    height: calc(var(--bottomnav-h) + env(safe-area-inset-bottom));
+    padding-bottom: env(safe-area-inset-bottom);
+    background: rgba(19, 23, 26, 0.94);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--border);
+  }
+  .bottomnav a {
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px;
+    color: var(--muted); font-size: .68rem; font-weight: 600; text-decoration: none !important;
+    transition: color var(--t-fast);
+  }
+  .bottomnav a svg { width: 22px; height: 22px; transition: transform var(--t-fast) var(--ease); }
+  .bottomnav a.is-active { color: var(--emerald-2); }
+  .bottomnav a.is-active svg { transform: translateY(-2px); }
+}
+
+@media (max-width: 380px) {
+  .bottomnav a { font-size: .6rem; }
+  .brand__name { font-size: 1.1rem; }
+}

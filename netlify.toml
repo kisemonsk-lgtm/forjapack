@@ -1,0 +1,16 @@
+# Netlify: site estático, sem etapa de build. A pasta publicada é a raiz do projeto.
+[build]
+  publish = "."
+  command = ""
+
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+# As bibliotecas em vendor/ quase nunca mudam: podem ficar em cache por mais tempo.
+[[headers]]
+  for = "/vendor/*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"

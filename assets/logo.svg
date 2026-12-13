@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" fill="none">
+  <!-- Bloco esmeralda isométrico sobre uma bigorna: símbolo do ForjaPack -->
+  <path d="M32 4 52 15v22L32 48 12 37V15z" fill="#065f46"/>
+  <path d="M32 4 52 15 32 26 12 15z" fill="#34d399"/>
+  <path d="M12 15 32 26v22L12 37z" fill="#10b981"/>
+  <path d="M52 15 32 26v22l20-11z" fill="#047857"/>
+  <path d="M22 13.5 32 8l10 5.5-10 5.5z" fill="#6ee7b7" opacity=".7"/>
+  <path d="M8 46h48l-4 6H38l2 6H24l2-6H12z" fill="#3d4750"/>
+  <path d="M8 46h48l-2 3H10z" fill="#5b6873"/>
+</svg>

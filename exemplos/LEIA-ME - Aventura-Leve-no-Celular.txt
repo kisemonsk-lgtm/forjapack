@@ -1,0 +1,62 @@
+================================================================
+  Aventura Leve no Celular
+  Criado com o ForjaPack
+================================================================
+
+Edição: Minecraft Bedrock (Windows, Android, iPhone, consoles)
+Versão do jogo: 26.70 (motor 1.26.70)
+Gerado em: 13/12/2026, 09:29:37
+
+Pedido original:
+  Addon leve para celular com criaturas novas como capivara e tucano, comidas brasileiras (pão de queijo e brigadeiro) e uma varinha mágica.
+
+----------------------------------------------------------------
+CONTEÚDO CRIADO DO ZERO
+----------------------------------------------------------------
+- Item: Pão de Queijo — Quentinho, direto de Minas.
+- Item: Brigadeiro — Não dá para comer só um.
+- Item: Pelo de Capivara — Macio e muito tranquilo.
+- Item: Varinha da Tempestade (habilidade: Invocar raio) — Clique com o botão direito para invocar um raio.
+- Item: Cristal de Mana — Pulsa com energia arcana.
+- Item: Cajado da Cura (habilidade: Cura instantânea) — Clique com o botão direito para se curar.
+- Item: Torta de Frutas Vermelhas — Doce e azedinha.
+- Bloco: Minério de Cristal de Mana
+- Criatura: Capivara — vida 14
+- Criatura: Tucano — vida 6
+
+Receitas:
+- Cristal de Mana: 1x Lápis-lazúli + 1x Pó de pedra luminosa + 1x Quartzo do Nether
+- Varinha da Tempestade: 1x Pó de pedra luminosa + 2x Graveto
+- Cajado da Cura: 1x Maçã dourada + 2x Graveto
+- Pão de Queijo (x4): 1x Trigo + 1x Balde de leite + 1x Ovo
+- Brigadeiro (x6): 1x Açúcar + 1x Sementes de cacau + 1x Balde de leite
+- Torta de Frutas Vermelhas: 2x Bagas doces + 1x Açúcar + 1x Ovo + 1x Trigo
+
+----------------------------------------------------------------
+COMO INSTALAR
+----------------------------------------------------------------
+Windows (PC):
+  Dê dois cliques no arquivo .mcaddon. O Minecraft abre e importa os dois pacotes.
+
+Android:
+  1. Baixe o .mcaddon e toque nele pelo app "Arquivos" (ou pelo navegador).
+  2. Escolha abrir com o Minecraft. Aguarde "Importação concluída".
+  Se não abrir: renomeie para .zip, extraia e copie as pastas "BP" para
+  games/com.mojang/behavior_packs e "RP" para games/com.mojang/resource_packs.
+
+iPhone / iPad:
+  1. Baixe o .mcaddon pelo Safari; ele vai para o app Arquivos.
+  2. Toque no arquivo > Compartilhar > Minecraft.
+
+Depois de importar:
+  Crie (ou edite) um mundo > Pacotes de comportamento > Ativar o pack "BP".
+  O pack de recursos é ativado junto. Não precisa ligar experimentos.
+  No mundo, use o livro "Guia" para ver tudo o que o addon adiciona.
+
+----------------------------------------------------------------
+OBSERVAÇÕES
+----------------------------------------------------------------
+- Addons prontos do Bedrock vêm do CurseForge (o Modrinth não hospeda Bedrock). Sem a chave do CurseForge, o ForjaPack cria todo o conteúdo do zero.
+- As criaturas novas aparecem sozinhas no mundo e também têm ovo no inventário criativo.
+
+Bom jogo!

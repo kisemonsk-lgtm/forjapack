@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ForjaPack — Criador de modpacks e addonpacks para Minecraft</title>
+  <meta name="description" content="Monte modpacks (Minecraft Java) e addonpacks (Minecraft Bedrock/PE) a partir de uma descrição em texto. Exporta .mrpack, CurseForge, .mcaddon e .mcpack.">
+  <meta name="theme-color" content="#0f1214">
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="css/base.css">
+  <link rel="stylesheet" href="css/layout.css">
+  <link rel="stylesheet" href="css/components.css">
+  <link rel="stylesheet" href="css/pages.css">
+  <!-- JSZip: gera os arquivos .zip/.mrpack/.mcaddon no próprio navegador (fica em window.JSZip) -->
+  <script src="vendor/jszip.min.js" defer></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#app">Pular para o conteúdo</a>
+
+  <header class="topbar">
+    <div class="topbar__inner">
+      <a href="#/inicio" class="brand" aria-label="ForjaPack — início">
+        <img src="assets/logo.svg" alt="" width="34" height="34">
+        <span class="brand__name">Forja<strong>Pack</strong></span>
+      </a>
+      <nav class="mainnav" aria-label="Navegação principal" data-nav></nav>
+      <a href="#/config" class="icon-btn" data-route-link="config" aria-label="Configurações" title="Configurações">
+        <span data-icon="settings"></span>
+      </a>
+    </div>
+  </header>
+
+  <main id="app" class="app" tabindex="-1" aria-live="polite">
+    <noscript>
+      <div class="card" style="margin:2rem auto;max-width:640px">
+        O ForjaPack precisa do JavaScript ativado para funcionar.
+      </div>
+    </noscript>
+  </main>
+
+  <nav class="bottomnav" aria-label="Navegação" data-bottomnav></nav>
+
+  <footer class="footer">
+    <p>ForjaPack — feito para a comunidade brasileira de Minecraft. Não é afiliado à Mojang ou à Microsoft.
+      Mods e addons pertencem aos seus autores.</p>
+  </footer>
+
+  <div class="toasts" data-toasts aria-live="assertive"></div>
+</body>
+</html>
